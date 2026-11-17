@@ -25,6 +25,8 @@ The project has a terminal client and a server. Each accepted TCP connection is 
 
 `ChatServer` tracks connected clients in a concurrent set. Each handler reads its own input while `broadcast` sends a message to every active client. `ChatClient` runs a receiver thread so incoming broadcasts remain visible while the user types. The client can type `/quit` to disconnect. Names are limited to 24 characters and messages to 500 characters.
 
+The server terminal logs accepted chat messages as well as client joins and departures. In TLS mode, transport encryption protects messages while they travel between clients and the server; the server can still read and log them.
+
 Key broadcast logic:
 
 ```java
@@ -99,7 +101,7 @@ The additional threat is message flooding by one connected client, which can con
 
 ### Testing and effectiveness
 
-The automated integration test sends five rapid messages from one client and confirms both connected clients receive them. It then sends a sixth rapid message and verifies the sender receives a rate-limit warning while the other client receives no flood message. Run `java -cp out ChatServerTest` to repeat this check together with the TLS tests.
+The automated integration test sends five rapid messages from one client and confirms both connected clients receive them. It then verifies three consecutive over-limit attempts each produce a warning, are not broadcast, and cause the sender's connection to close. Run `java -cp out ChatServerTest` to repeat this check together with the TLS tests. A successful run prints separate `PASS` lines for plaintext/rate-limiting behavior and verified TLS, followed by an overall success line; capture that terminal output as evidence.
 
 This reduces the impact of a single abusive connection, but it does not prevent a distributed flood using many connections or protect against all resource-exhaustion attacks. The server has no account authentication or global connection cap, so those remain limitations for future work.
 

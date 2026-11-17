@@ -90,6 +90,7 @@ public final class ChatServer {
                     continue;
                 }
                 rateLimitWarnings = 0;
+                System.out.println(name + ": " + message);
                 broadcast(name + ": " + message);
             }
         } catch (IOException exception) {

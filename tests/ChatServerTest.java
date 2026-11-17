@@ -18,8 +18,10 @@ import javax.net.ssl.TrustManagerFactory;
 public final class ChatServerTest {
     public static void main(String[] args) throws Exception {
         verifyPlainChat();
+        System.out.println("PASS: plaintext chat and rate limiting (three consecutive warnings disconnect the client).");
         verifyTlsChat();
-        System.out.println("PASS: multi-client broadcast, flood rate limit, and verified TLS chat.");
+        System.out.println("PASS: verified TLS chat.");
+        System.out.println("PASS: all ChatServer integration and security tests.");
     }
 
     private static void verifyPlainChat() throws Exception {
@@ -75,6 +77,11 @@ public final class ChatServerTest {
                     }
                 }
                 assertEquals("* Alice left the chat", bobInput.readUTF());
+                try {
+                    aliceInput.readUTF();
+                    throw new AssertionError("Alice should be disconnected after three rate-limit warnings.");
+                } catch (java.io.EOFException expected) {
+                }
             }
         } finally {
             stop(server);

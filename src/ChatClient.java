@@ -36,7 +36,12 @@ public final class ChatClient {
             SSLParameters parameters = secureSocket.getSSLParameters();
             parameters.setEndpointIdentificationAlgorithm("HTTPS");
             secureSocket.setSSLParameters(parameters);
-            secureSocket.startHandshake();
+            try {
+                secureSocket.startHandshake();
+            } catch (IOException exception) {
+                throw new IOException("TLS handshake failed. Check client-trust.p12 and the certificate SAN: "
+                        + exception.getMessage(), exception);
+            }
             System.out.println("Secure connection established using "
                     + secureSocket.getSession().getProtocol() + ".");
             connection = secureSocket;

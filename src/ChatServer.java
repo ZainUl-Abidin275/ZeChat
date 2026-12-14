@@ -6,6 +6,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLServerSocketFactory;
+import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLSocket;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -95,7 +96,11 @@ public final class ChatServer {
             }
         } catch (IOException exception) {
             if (client == null) {
-                System.out.println("A client disconnected before joining.");
+                if (exception instanceof SSLException sslException) {
+                    System.out.println("TLS handshake failed: " + sslException.getMessage());
+                } else {
+                    System.out.println("A client disconnected before joining: " + exception.getMessage());
+                }
             }
         } finally {
             if (client != null && clients.remove(client)) {
